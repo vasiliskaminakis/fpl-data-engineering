@@ -1,5 +1,6 @@
 import pandas as pd
 import pytest
+import fpl_pipeline.transform as transform_module
 
 from fpl_pipeline.transform import (
     transform_players,
@@ -233,3 +234,50 @@ def test_enrich_fixtures_unknown_team_has_missing_name():
     enriched = enrich_fixtures(fixtures_df, teams)
 
     assert pd.isna(enriched.loc[0, "away_team_name"])
+
+def test_run_transformation(monkeypatch, tmp_path):
+    players_df = pd.DataFrame({"id": [1], "web_name": ["Player A"]})
+    teams_df = pd.DataFrame({"id": [1], "name": ["Arsenal"]})
+    positions_df = pd.DataFrame({"id": [1], "singular_name": ["Goalkeeper"]})
+    fixtures_df = pd.DataFrame({"id": [100], "home_team_id": [1]})
+
+    enriched_players_df = players_df.copy()
+    enriched_fixtures_df = fixtures_df.copy()
+
+    monkeypatch.setattr(
+        transform_module,
+        "load_latest_json",
+        lambda name: {"elements": []} if name == "bootstrap_static" else []
+    )
+
+    monkeypatch.setattr(transform_module, "transform_players", lambda data: players_df)
+    monkeypatch.setattr(transform_module, "transform_teams", lambda data: teams_df)
+    monkeypatch.setattr(transform_module, "transform_positions", lambda data: positions_df)
+    monkeypatch.setattr(transform_module, "transform_fixtures", lambda data: fixtures_df)
+
+    monkeypatch.setattr(transform_module, "validate_fixtures", lambda *args: None)
+    monkeypatch.setattr(transform_module, "validate_data", lambda *args: None)
+
+    monkeypatch.setattr(
+        transform_module,
+        "enrich_fixtures",
+        lambda *args: enriched_fixtures_df
+    )
+
+    monkeypatch.setattr(
+        transform_module,
+        "create_enriched_players",
+        lambda *args: enriched_players_df
+    )
+
+    monkeypatch.setattr(transform_module, "PROCESSED_DATA_DIR", tmp_path)
+
+    result = transform_module.run_transformation()
+
+    assert len(result) == 6
+    assert (tmp_path / "stg_players.csv").exists()
+    assert (tmp_path / "stg_teams.csv").exists()
+    assert (tmp_path / "stg_positions.csv").exists()
+    assert (tmp_path / "stg_fixtures.csv").exists()
+    assert (tmp_path / "stg_fixtures_enriched.csv").exists()
+    assert (tmp_path / "stg_players_enriched.csv").exists()
