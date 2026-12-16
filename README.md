@@ -83,6 +83,8 @@ fpl-data-engineering/
 ├── data/
 │   ├── raw/
 │   └── processed/
+├── images/
+│   ├── tableau_dashboard.png
 ├── config/
 ├── tests/
 ├── docker-compose.yml
