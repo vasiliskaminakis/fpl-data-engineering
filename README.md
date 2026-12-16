@@ -71,6 +71,7 @@ The dashboard includes:
 
 ## Project Structure
 
+```text
 fpl-data-engineering/
 │
 ├── dags/
@@ -93,6 +94,7 @@ fpl-data-engineering/
 ├── .gitignore
 ├── .env.example
 └── LICENSE
+```
 
 ## Dashboard Preview
 
