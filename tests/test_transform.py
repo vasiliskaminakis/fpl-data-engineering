@@ -1,8 +1,12 @@
+import pandas as pd
+import pytest
+
 from fpl_pipeline.transform import (
     transform_players,
     validate_data,
     transform_fixtures,
-    validate_fixtures
+    validate_fixtures,
+    enrich_fixtures
 )
 
 from fpl_pipeline.transform import transform_players, validate_data
@@ -121,21 +125,19 @@ def test_validate_data_rejects_invalid_player_prices():
         validate_data(players, teams, positions)
 
 def create_valid_fixture_test_data():
-    fixtures_data = {
-        "fixtures": [
-            {
-                "id": 100,
-                "event": 10,
-                "team_h": 1,
-                "team_a": 2,
-                "team_h_score": 2,
-                "team_a_score": 1,
-                "kickoff_time": "2026-12-01T15:00:00Z",
-                "finished": True,
-                "minutes": 90
-            }
-        ]
-    }
+    fixtures_data = [
+        {
+            "id": 100,
+            "event": 10,
+            "team_h": 1,
+            "team_a": 2,
+            "team_h_score": 2,
+            "team_a_score": 1,
+            "kickoff_time": "2026-12-01T15:00:00Z",
+            "finished": True,
+            "minutes": 90
+        }
+    ]
 
     teams = pd.DataFrame({
         "id": [1, 2]
@@ -195,4 +197,39 @@ def test_validate_fixtures_rejects_unknown_team_ids():
     with pytest.raises(AssertionError):
         validate_fixtures(fixtures, teams)
 
+def test_enrich_fixtures_adds_team_names():
+    fixtures_data, teams = create_valid_fixture_test_data()
 
+    fixtures_df = transform_fixtures(fixtures_data)
+
+    teams["name"] = ["Arsenal", "Chelsea"]
+
+    enriched = enrich_fixtures(fixtures_df, teams)
+
+    assert enriched.loc[0, "home_team_name"] == "Arsenal"
+    assert enriched.loc[0, "away_team_name"] == "Chelsea"
+
+
+def test_enrich_fixtures_preserves_fixture_count():
+    fixtures_data, teams = create_valid_fixture_test_data()
+
+    fixtures_df = transform_fixtures(fixtures_data)
+
+    teams["name"] = ["Arsenal", "Chelsea"]
+
+    enriched = enrich_fixtures(fixtures_df, teams)
+
+    assert len(enriched) == len(fixtures_df)
+
+
+def test_enrich_fixtures_unknown_team_has_missing_name():
+    fixtures_data, teams = create_valid_fixture_test_data()
+
+    fixtures_df = transform_fixtures(fixtures_data)
+
+    teams["name"] = ["Arsenal", "Chelsea"]
+    teams = teams[teams["id"] == 1]
+
+    enriched = enrich_fixtures(fixtures_df, teams)
+
+    assert pd.isna(enriched.loc[0, "away_team_name"])
