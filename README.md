@@ -93,6 +93,10 @@ fpl-data-engineering/
 └── README.md
 ```
 
+## Dashboard Preview
+
+![FPL Analytics Dashboard](images/tableau_dashboard.png)
+
 ## Future Improvements
 
 - Add automated data quality tests.
