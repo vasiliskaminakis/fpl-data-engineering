@@ -89,6 +89,10 @@ Explore the interactive dashboard:
 
 [FPL Analytics — Player Performance Dashboard](https://public.tableau.com/app/profile/vasilis.kaminakis/viz/FPLAnalyticsPlayerPerformanceDashboard/FPLANALYTICSPLAYERPERFORMANCE)
 
+### Dashboard Preview
+
+![FPL Analytics Dashboard](images/tableau_dashboard.png)
+
 The dashboard includes:
 
 - Top 10 players by total points.
