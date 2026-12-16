@@ -281,3 +281,30 @@ def test_run_transformation(monkeypatch, tmp_path):
     assert (tmp_path / "stg_fixtures.csv").exists()
     assert (tmp_path / "stg_fixtures_enriched.csv").exists()
     assert (tmp_path / "stg_players_enriched.csv").exists()
+
+def test_run_transformation_stops_when_fixture_validation_fails(monkeypatch, tmp_path):
+    players_df = pd.DataFrame({"id": [1]})
+    teams_df = pd.DataFrame({"id": [1]})
+    positions_df = pd.DataFrame({"id": [1]})
+    fixtures_df = pd.DataFrame({"id": [100]})
+
+    monkeypatch.setattr(transform_module, "load_latest_json",
+                        lambda name: {"elements": []} if name == "bootstrap_static" else [])
+
+    monkeypatch.setattr(transform_module, "transform_players", lambda data: players_df)
+    monkeypatch.setattr(transform_module, "transform_teams", lambda data: teams_df)
+    monkeypatch.setattr(transform_module, "transform_positions", lambda data: positions_df)
+    monkeypatch.setattr(transform_module, "transform_fixtures", lambda data: fixtures_df)
+
+    def raise_validation_error(*args):
+        raise ValueError("Invalid fixture data")
+
+    monkeypatch.setattr(transform_module, "validate_fixtures", raise_validation_error)
+    monkeypatch.setattr(transform_module, "PROCESSED_DATA_DIR", tmp_path)
+
+    import pytest
+
+    with pytest.raises(ValueError, match="Invalid fixture data"):
+        transform_module.run_transformation()
+
+    assert not (tmp_path / "stg_fixtures.csv").exists()
