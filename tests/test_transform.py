@@ -119,3 +119,80 @@ def test_validate_data_rejects_invalid_player_prices():
 
     with pytest.raises(AssertionError):
         validate_data(players, teams, positions)
+
+def create_valid_fixture_test_data():
+    fixtures_data = {
+        "fixtures": [
+            {
+                "id": 100,
+                "event": 10,
+                "team_h": 1,
+                "team_a": 2,
+                "team_h_score": 2,
+                "team_a_score": 1,
+                "kickoff_time": "2026-12-01T15:00:00Z",
+                "finished": True,
+                "minutes": 90
+            }
+        ]
+    }
+
+    teams = pd.DataFrame({
+        "id": [1, 2]
+    })
+
+    return fixtures_data, teams
+
+def test_transform_fixtures_renames_columns():
+    fixtures_data, _ = create_valid_fixture_test_data()
+
+    result = transform_fixtures(fixtures_data)
+
+    assert "gameweek_id" in result.columns
+    assert "home_team_id" in result.columns
+    assert "away_team_id" in result.columns
+    assert "event" not in result.columns
+    assert "team_h" not in result.columns
+    assert "team_a" not in result.columns
+
+
+def test_transform_fixtures_converts_kickoff_time():
+    fixtures_data, _ = create_valid_fixture_test_data()
+
+    result = transform_fixtures(fixtures_data)
+
+    assert pd.api.types.is_datetime64_any_dtype(
+        result["kickoff_time"]
+    )
+
+
+def test_validate_fixtures_accepts_valid_data():
+    fixtures_data, teams = create_valid_fixture_test_data()
+    fixtures = transform_fixtures(fixtures_data)
+
+    validate_fixtures(fixtures, teams)
+
+
+def test_validate_fixtures_rejects_duplicate_fixture_ids():
+    fixtures_data, teams = create_valid_fixture_test_data()
+    fixtures = transform_fixtures(fixtures_data)
+
+    fixtures = pd.concat(
+        [fixtures, fixtures],
+        ignore_index=True
+    )
+
+    with pytest.raises(AssertionError):
+        validate_fixtures(fixtures, teams)
+
+
+def test_validate_fixtures_rejects_unknown_team_ids():
+    fixtures_data, teams = create_valid_fixture_test_data()
+    fixtures = transform_fixtures(fixtures_data)
+
+    fixtures.loc[0, "home_team_id"] = 999
+
+    with pytest.raises(AssertionError):
+        validate_fixtures(fixtures, teams)
+
+
