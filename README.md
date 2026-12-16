@@ -71,27 +71,28 @@ The dashboard includes:
 
 ## Project Structure
 
-```text
 fpl-data-engineering/
+│
+├── dags/
+│   └── fpl_pipeline_dag.py
+│
 ├── src/
 │   └── fpl_pipeline/
 │       ├── extract.py
 │       ├── transform.py
 │       ├── database.py
 │       └── load_data.py
+│
 ├── sql/
-├── data/
-│   ├── raw/
-│   └── processed/
 ├── images/
-│   ├── tableau_dashboard.png
-├── config/
-├── tests/
-├── docker-compose.yml
+│   └── tableau_dashboard.png
+│
+├── README.md
 ├── requirements.txt
+├── docker-compose.yml
 ├── .gitignore
-└── README.md
-```
+├── .env.example
+└── LICENSE
 
 ## Dashboard Preview
 
