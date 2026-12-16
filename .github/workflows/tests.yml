@@ -22,4 +22,4 @@ jobs:
 
       - name: Run tests
         run: |
-          PYTHONPATH=src pytest -v
+          PYTHONPATH=src python -m pytest -v
